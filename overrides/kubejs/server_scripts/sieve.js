@@ -1,4 +1,4 @@
-// 樱空物语 —— 樱花筛网 & 魔法少女之锤
+// 樱空物语 —— 樱花筛网
 
 // [物品, 概率]
 const SIEVE_LOOT = {
@@ -74,23 +74,4 @@ BlockEvents.rightClicked(event => {
   event.cancel()
 })
 
-const HAMMER_CHAIN = {
-  'minecraft:cobblestone': 'minecraft:gravel',
-  'minecraft:gravel': 'minecraft:sand',
-  'minecraft:sand': 'kubejs:sakura_dust',
-  'minecraft:stone': 'minecraft:cobblestone',
-  'minecraft:netherrack': 'minecraft:soul_sand'
-}
-
-BlockEvents.broken(event => {
-  const player = event.player
-  if (!player) return
-  if (player.mainHandItem.id != 'kubejs:magic_girl_hammer') return
-  const out = HAMMER_CHAIN[event.block.id]
-  if (!out) return
-  if (player.isCreative()) return
-
-  event.block.popItem(out)
-  event.block.set('minecraft:air')
-  event.cancel()
-})
+// 魔法少女之锤的逻辑在 sb_skills.js 里（和技能经验共用一个破坏事件）

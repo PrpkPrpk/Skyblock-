@@ -1,0 +1,16 @@
+{
+  "type": "sakura:eternal_night",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "biomes": [
+        "minecraft:dark_forest",
+        "minecraft:swamp",
+        "minecraft:old_growth_spruce_taiga"
+      ],
+      "scale": 3
+    }
+  }
+}

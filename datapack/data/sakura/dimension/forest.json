@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:overworld",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "biomes": [
+        "minecraft:cherry_grove",
+        "minecraft:forest",
+        "minecraft:birch_forest",
+        "minecraft:taiga",
+        "minecraft:flower_forest",
+        "minecraft:dark_forest"
+      ],
+      "scale": 3
+    }
+  }
+}
