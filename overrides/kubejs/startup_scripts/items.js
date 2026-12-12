@@ -1,3 +1,4 @@
+// priority: 50
 // 樱空物语 —— 自定义物品与方块
 // KubeJS 6 (Minecraft 1.20.1 Forge)
 
