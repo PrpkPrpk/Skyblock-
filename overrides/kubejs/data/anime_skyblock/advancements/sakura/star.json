@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "item": "kubejs:star_fragment"
+    },
+    "title": {
+      "text": "一闪一闪亮晶晶",
+      "color": "white"
+    },
+    "description": {
+      "text": "从沙砾里筛出星之碎片"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kubejs:star_fragment"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "anime_skyblock:sakura/sieve",
+  "rewards": {
+    "loot": [
+      "anime_skyblock:rewards/star"
+    ],
+    "experience": 10
+  }
+}

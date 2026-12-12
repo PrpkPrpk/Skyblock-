@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:cherry_log"
+    },
+    "title": {
+      "text": "第一棵樱花树",
+      "color": "white"
+    },
+    "description": {
+      "text": "砍下樱花原木。记得补种树苗哦"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:cherry_log"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "anime_skyblock:sakura/root",
+  "rewards": {
+    "loot": [
+      "anime_skyblock:rewards/cherry_log"
+    ],
+    "experience": 10
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "item": "kubejs:star_candy"
+    },
+    "title": {
+      "text": "星之糖果",
+      "color": "white"
+    },
+    "description": {
+      "text": "做出会让人轻飘飘的糖果"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kubejs:star_candy"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "anime_skyblock:sakura/star",
+  "rewards": {
+    "loot": [
+      "anime_skyblock:rewards/candy"
+    ],
+    "experience": 10
+  }
+}

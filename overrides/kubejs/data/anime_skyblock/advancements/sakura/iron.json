@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:iron_ingot"
+    },
+    "title": {
+      "text": "铁之意志",
+      "color": "white"
+    },
+    "description": {
+      "text": "烧出第一块铁锭"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:iron_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "anime_skyblock:sakura/sieve",
+  "rewards": {
+    "loot": [
+      "anime_skyblock:rewards/iron"
+    ],
+    "experience": 10
+  }
+}

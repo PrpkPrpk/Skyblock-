@@ -1,0 +1,23 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:cherry_sapling"
+    },
+    "title": {
+      "text": "樱空物语",
+      "color": "light_purple"
+    },
+    "description": {
+      "text": "一座樱花小岛，一片无尽的天空"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "background": "minecraft:textures/block/cherry_planks.png"
+  },
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  }
+}

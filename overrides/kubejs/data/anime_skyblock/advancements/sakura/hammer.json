@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "item": "kubejs:magic_girl_hammer"
+    },
+    "title": {
+      "text": "魔法少女，变身！",
+      "color": "white"
+    },
+    "description": {
+      "text": "合成魔法少女之锤"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kubejs:magic_girl_hammer"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "anime_skyblock:sakura/cobble",
+  "rewards": {
+    "loot": [
+      "anime_skyblock:rewards/hammer"
+    ],
+    "experience": 10
+  }
+}

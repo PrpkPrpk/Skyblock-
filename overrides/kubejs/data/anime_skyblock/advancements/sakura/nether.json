@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:obsidian"
+    },
+    "title": {
+      "text": "异界的门扉",
+      "color": "white"
+    },
+    "description": {
+      "text": "进入下界"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "go": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "minecraft:the_nether"
+      }
+    }
+  },
+  "parent": "anime_skyblock:sakura/iron",
+  "rewards": {
+    "loot": [
+      "anime_skyblock:rewards/nether"
+    ],
+    "experience": 10
+  }
+}

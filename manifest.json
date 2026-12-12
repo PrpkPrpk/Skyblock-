@@ -1,0 +1,18 @@
+{
+  "minecraft": {
+    "version": "1.20.1",
+    "modLoaders": [
+      {
+        "id": "forge-47.3.0",
+        "primary": true
+      }
+    ]
+  },
+  "manifestType": "minecraftModpack",
+  "manifestVersion": 1,
+  "name": "樱空物语 Sakura Skyblock",
+  "version": "1.0.0",
+  "author": "Claude",
+  "files": [],
+  "overrides": "overrides"
+}

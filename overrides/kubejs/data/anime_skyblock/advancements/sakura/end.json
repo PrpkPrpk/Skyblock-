@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:dragon_egg"
+    },
+    "title": {
+      "text": "樱空物语·终章",
+      "color": "white"
+    },
+    "description": {
+      "text": "抵达末地"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "go": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "minecraft:the_end"
+      }
+    }
+  },
+  "parent": "anime_skyblock:sakura/frame",
+  "rewards": {
+    "loot": [
+      "anime_skyblock:rewards/end"
+    ],
+    "experience": 10
+  }
+}

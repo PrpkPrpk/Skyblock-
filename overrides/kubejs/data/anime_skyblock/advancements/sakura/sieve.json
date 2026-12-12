@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "item": "kubejs:sakura_sieve"
+    },
+    "title": {
+      "text": "筛子少女",
+      "color": "white"
+    },
+    "description": {
+      "text": "合成（或拿出）樱花筛网"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "kubejs:sakura_sieve"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "anime_skyblock:sakura/cherry_log",
+  "rewards": {
+    "loot": [
+      "anime_skyblock:rewards/sieve"
+    ],
+    "experience": 10
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:diamond"
+    },
+    "title": {
+      "text": "钻石的闪耀",
+      "color": "white"
+    },
+    "description": {
+      "text": "筛到钻石——你就是天选之子"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:diamond"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "anime_skyblock:sakura/iron",
+  "rewards": {
+    "loot": [
+      "anime_skyblock:rewards/diamond"
+    ],
+    "experience": 10
+  }
+}

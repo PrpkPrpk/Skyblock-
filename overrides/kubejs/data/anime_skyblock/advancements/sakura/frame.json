@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:end_portal_frame"
+    },
+    "title": {
+      "text": "通往终末的阶梯",
+      "color": "white"
+    },
+    "description": {
+      "text": "合成末地传送门框架"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:end_portal_frame"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "anime_skyblock:sakura/diamond",
+  "rewards": {
+    "loot": [
+      "anime_skyblock:rewards/frame"
+    ],
+    "experience": 10
+  }
+}

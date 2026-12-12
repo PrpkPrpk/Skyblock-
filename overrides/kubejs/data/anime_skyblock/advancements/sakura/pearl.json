@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:ender_pearl"
+    },
+    "title": {
+      "text": "末影之约",
+      "color": "white"
+    },
+    "description": {
+      "text": "用星之碎片换来末影珍珠"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:ender_pearl"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "anime_skyblock:sakura/star",
+  "rewards": {
+    "loot": [
+      "anime_skyblock:rewards/pearl"
+    ],
+    "experience": 10
+  }
+}

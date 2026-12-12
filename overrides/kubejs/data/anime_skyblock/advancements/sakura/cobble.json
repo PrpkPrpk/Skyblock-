@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "item": "minecraft:cobblestone"
+    },
+    "title": {
+      "text": "无限的石头",
+      "color": "white"
+    },
+    "description": {
+      "text": "用岩浆和水做一台刷石机"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "got": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:cobblestone"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "anime_skyblock:sakura/cherry_log",
+  "rewards": {
+    "loot": [
+      "anime_skyblock:rewards/cobble"
+    ],
+    "experience": 10
+  }
+}
