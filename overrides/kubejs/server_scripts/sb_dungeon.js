@@ -126,6 +126,26 @@
     ;[[3, 3], [12, 3], [3, 12], [12, 12]].forEach(l => {
       run(server, inD('setblock ' + (x0 + l[0]) + ' ' + (top - 1) + ' ' + (z0 + l[1]) + ' minecraft:lantern[hanging=true]'))
     })
+    // 装饰：四根柱子、蜡烛、锁链、蛛网、Boss 房红毯与灵魂灯笼
+    let deco = function (dx, y, dz, b) { run(server, inD('setblock ' + (x0 + dx) + ' ' + y + ' ' + (z0 + dz) + ' ' + b)) }
+    ;[[2, 2], [2, 13], [13, 2], [13, 13]].forEach(c => {
+      run(server, inD('fill ' + (x0 + c[0]) + ' ' + Y + ' ' + (z0 + c[1]) + ' ' + (x0 + c[0]) + ' ' + (top - 1) + ' ' + (z0 + c[1]) + ' minecraft:chiseled_stone_bricks'))
+    })
+    for (let k = 0; k < 4; k++) {
+      deco(3 + Math.floor(Math.random() * 10), Y, 3 + Math.floor(Math.random() * 10), 'minecraft:' + ['red', 'white', 'purple', 'black'][k] + '_candle[candles=3,lit=true] keep')
+    }
+    for (let k = 0; k < 2; k++) {
+      let cx = 4 + Math.floor(Math.random() * 8), cz = 4 + Math.floor(Math.random() * 8)
+      run(server, inD('fill ' + (x0 + cx) + ' ' + (top - 3) + ' ' + (z0 + cz) + ' ' + (x0 + cx) + ' ' + (top - 1) + ' ' + (z0 + cz) + ' minecraft:chain keep'))
+    }
+    if (r.floor === 1 || r.floor === 2) {
+      ;[[1, 1], [14, 1], [1, 14], [14, 14]].forEach(c => deco(c[0], top - 1, c[1], 'minecraft:cobweb keep'))
+    }
+    if (boss) {
+      run(server, inD('fill ' + (x0 + 7) + ' ' + Y + ' ' + (z0 + 1) + ' ' + (x0 + 8) + ' ' + Y + ' ' + (z0 + 14) + ' minecraft:red_carpet'))
+      run(server, inD('fill ' + (x0 + 1) + ' ' + Y + ' ' + (z0 + 7) + ' ' + (x0 + 14) + ' ' + Y + ' ' + (z0 + 8) + ' minecraft:red_carpet'))
+      ;[[4, 4], [11, 4], [4, 11], [11, 11]].forEach(c => deco(c[0], top - 1, c[1], 'minecraft:soul_lantern[hanging=true]'))
+    }
     if (r.cells[i].type === 'start') {
       run(server, inD('setblock ' + (x0 + 8) + ' ' + Y + ' ' + (z0 + 2) + ' kubejs:hub_gate'))
     }

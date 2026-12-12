@@ -33,8 +33,25 @@
     server.runCommandSilent('place feature minecraft:cherry ' + (X - 2) + ' 64 ' + (Z - 2))
     s(2, 64, -2, 'minecraft:pink_petals[flower_amount=4]')
     s(-3, 64, 2, 'minecraft:pink_petals[flower_amount=3]')
-    // 通往主城的传送阵
+    // 小装饰：花、路灯、草丛
+    s(-1, 64, 3, 'minecraft:allium')
+    s(3, 64, -1, 'minecraft:pink_tulip')
+    s(0, 64, -3, 'minecraft:lily_of_the_valley')
+    s(-3, 64, 0, 'minecraft:pink_petals[flower_amount=2]')
+    s(3, 64, -3, 'minecraft:cherry_fence')
+    s(3, 65, -3, 'minecraft:cherry_fence')
+    s(3, 66, -3, 'minecraft:lantern')
+    s(5, 64, -1, 'minecraft:grass')
+    // 岛底的垂根和发光浆果，让浮岛看起来更自然
+    s(-1, 58, 1, 'minecraft:hanging_roots')
+    s(1, 58, -1, 'minecraft:hanging_roots')
+    s(0, 57, 0, 'minecraft:cave_vines_plant[berries=true]')
+    // 通往主城的传送阵（两侧樱木柱）
     s(6, 64, 0, 'kubejs:hub_gate')
+    s(6, 64, -1, 'minecraft:cherry_fence')
+    s(6, 64, 1, 'minecraft:cherry_fence')
+    s(6, 65, -1, 'minecraft:lantern')
+    s(6, 65, 1, 'minecraft:lantern')
     // 开局赠送的圆石小人
     s(4, 64, 1, 'kubejs:minion_cobblestone_1')
     s(2, 64, 2, 'minecraft:chest[facing=north]{CustomName:\'{"text":"樱空补给箱","color":"light_purple"}\',Items:[' +

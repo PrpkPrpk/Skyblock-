@@ -21,7 +21,7 @@
 | Architectury API | 9.2.14 | KubeJS 前置（必需） |
 | JEI | 15.75.0 | 查配方（推荐） |
 | MezzConfig | 0.7.3 | 新版 JEI 的前置 |
-| 车万女仆 Touhou Little Maid | 1.5.3 | 女仆伙伴（推荐） |
+| 车万女仆 Touhou Little Maid | 1.5.3 | 主城 NPC 的二次元模型、女仆伙伴（**必需**） |
 | Customizable Player Models (CPM) | 0.6.28a | 自定义玩家模型，Windows / Mac / Linux 都能用（推荐） |
 | 拔刀剑 SlashBlade: Resharped | 1.9.67 | 二次元武器（可选） |
 
@@ -126,6 +126,30 @@
 
 ### 第二阶段新增命令
 `/sb stats` · `/sb pets` · `/sb reforge` · `/sb slayer` · `/sb dungeon` · `/sb class <berserk|archer|mage|healer|tank>` · `/sb party [invite <名字>|accept|leave]` · `/sb ah [sell <价格>]` · `/sb bazaar`
+
+## 原创看板娘「樱空物语·小樱」（CPM 模型）
+
+![小樱预览](docs/images/sakura_kanban_preview.png)
+
+粉色双马尾、樱花发夹、女仆装，128×128 贴图，slim 手臂。文件：`models/cpm/sakura_kanban.cpmproject`
+
+使用方法（.cpmproject 是工程文件，需要先导出一次）：
+1. 打开 CPM 编辑器：网页版 https://tom5454.com/cpm/editor.html ，或游戏里 选项 → 皮肤自定义 → 打开 CPM 编辑器
+2. 打开 `sakura_kanban.cpmproject`
+3. 导出为模型（.cpmmodel），放进实例文件夹的 `player_models`
+4. 进游戏按 **G** → Models，选择「樱空物语·小樱」
+
+`models/cpm/generate_sakura_kanban.py` 是生成这个模型的脚本，改颜色或部件后重新运行即可。
+
+## 地图美化（第三版）
+- **樱之主城**：浮空岛底座、外圈花园和樱花树篱、樱花树中心喷泉、石英十字大道、路灯、盆栽、回岛传送阵前的鸟居、粉白条纹摊位
+- **主城 NPC**：全部换成车万女仆的二次元模型（16 位，各有不同角色模型）
+- **麦浪原野**：田地围栏与名牌、红色谷仓（养着牛羊鸡猪）、稻草人、睡莲池塘、路边小花、果树
+- **星辉矿洞**：落脚点扩成水晶大厅（矿井支架、吊灯、紫水晶），四条 30 格坑道
+- **地牢**：每个房间都有石柱、蜡烛、锁链，蛛网（F2/F3），Boss 房红毯和灵魂灯笼
+- **私人岛屿**：花、路灯、传送阵两侧的灯柱、岛底垂根和发光浆果
+
+老存档：第一次再进入主城 / 麦浪原野 / 星辉矿洞时会自动升级（主城的旧村民会被替换成女仆）。
 
 ## 路线图
 详见 [docs/ROADMAP.md](docs/ROADMAP.md)。
