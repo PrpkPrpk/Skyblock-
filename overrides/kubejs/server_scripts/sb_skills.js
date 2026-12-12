@@ -90,6 +90,7 @@
       return
     }
 
+    if (global.SBD) global.SBD.onMobDeath(ent)
     let p = event.source.player
     if (!p) return
     let m = SB.MOB_XP[String(ent.type)]
@@ -101,6 +102,7 @@
     L.addCoins(p, coin)
     L.addSkillXp(p, 'combat', xp)
     L.addCollection(p, m[2], 1)
+    if (global.SBS) global.SBS.onKill(p, ent, xp)
     L.setHud(p, Text.of('+' + L.fmt(coin) + ' 金币  ').gold().append(Text.of('+' + (Math.round(xp * 10) / 10) + ' 战斗').darkAqua()), 40)
   })
 
@@ -144,6 +146,8 @@
     }
     if (t % 10 !== 0) return
     if (!server.persistentData.getBoolean('sb_enabled')) return
+    // 每 2 秒重新汇总属性（饰品、手持武器、盔甲变化）
+    if (t % 40 === 0) server.players.forEach(p => L.recalcStats(p))
     server.players.forEach(p => {
       let msg = L.getHud(p)
       if (msg) { p.setStatusMessage(msg); return }
@@ -152,6 +156,7 @@
       let def = p.persistentData.getDouble('sb_def')
       let line = Text.of('❤ ' + hp + '/' + max).red()
         .append(Text.of('   ❈ ' + Math.round(def) + ' 防御').green())
+        .append(Text.of('   ❁ ' + Math.round(p.persistentData.getDouble('sb_str')) + ' 力量').red())
         .append(Text.of('   ⛃ ' + L.fmt(L.coins(p)) + ' 金币').gold())
         .append(Text.of('   ⏣ ' + L.region(p)).lightPurple())
       p.setStatusMessage(line)

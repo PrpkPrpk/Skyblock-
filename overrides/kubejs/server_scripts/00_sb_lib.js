@@ -53,27 +53,137 @@
     return null
   }
 
+  // ---------- 属性汇总 ----------
+  let SPEED_UUID = '5b1a0e8e-1f2b-4c3d-9e4f-5a6b7c8d0002'
+  let applied = {} // 玩家实体 → { hp, spd }，只在数值变化时改属性，避免掉血
+
+  function addStats(total, stats, mult) {
+    let m = mult === undefined ? 1 : mult
+    Object.keys(stats).forEach(k => { total[k] = (total[k] || 0) + stats[k] * m })
+  }
+
+  // 当前激活的宠物：{ type, rarity, xp } 或 null
+  function activePet(p) {
+    let s = p.persistentData.getString('sb_pet')
+    if (!s) return null
+    try { return JSON.parse(s) } catch (e) { return null }
+  }
+  function petLevel(xp) {
+    let lv = 1
+    while (lv < SB.PET_MAX_LEVEL && xp >= SB.petXpForLevel(lv)) { xp -= SB.petXpForLevel(lv); lv++ }
+    return lv
+  }
+  function rarityInfo(key) {
+    for (let i = 0; i < SB.PET_RARITIES.length; i++) if (SB.PET_RARITIES[i].key === key) return SB.PET_RARITIES[i]
+    return SB.PET_RARITIES[0]
+  }
+  function petStats(pet) {
+    let cfg = SB.PETS[pet.type]
+    let out = {}
+    if (!cfg) return out
+    addStats(out, cfg.stats, petLevel(pet.xp) * rarityInfo(pet.rarity).mult)
+    return out
+  }
+
+  function slayerLevel(p, type) {
+    let xp = p.persistentData.getDouble('sb_slayer_xp_' + type)
+    let lv = 0
+    for (let i = 0; i < SB.SLAYER_LEVELS.length; i++) if (xp >= SB.SLAYER_LEVELS[i]) lv = i + 1
+    return lv
+  }
+
+  function reforgeStats(st, kind) {
+    if (!st || st.isEmpty() || !st.nbt) return null
+    let name = String(st.nbt.getString('SbReforge'))
+    if (!name || !SB.REFORGES) return null
+    let list = SB.REFORGES[kind]
+    for (let i = 0; i < list.length; i++) if (list[i].name === name) return list[i].stats
+    return null
+  }
+
+  function computeStats(p) {
+    let t = { health: 0, defense: 0, strength: 0, crit_chance: 30, crit_damage: 50, speed: 0, sea_chance: 0, dmgbonus: 0 }
+    let lv = function (k) { return SB.SKILLS[k] ? skillLevel(p, k) : 0 }
+    t.health += lv('farming') * SB.SKILLS.farming.per
+    t.defense += lv('mining') * SB.SKILLS.mining.per
+    t.strength += lv('foraging') * SB.SKILLS.foraging.per
+    t.crit_chance += lv('combat') * SB.SKILLS.combat.per
+    t.dmgbonus += lv('combat') * 2
+    if (SB.SKILLS.fishing) t.sea_chance += (SB.FISHING ? SB.FISHING.baseSeaChance : 0) + lv('fishing') * SB.SKILLS.fishing.per
+    let inDungeon = String(p.level.dimension) === 'sakura:dungeon'
+    if (inDungeon && SB.SKILLS.dungeoneering) {
+      t.strength += lv('dungeoneering')
+      t.defense += lv('dungeoneering')
+      let cls = String(p.persistentData.getString('sb_class'))
+      if (SB.DUNGEON_CLASSES && SB.DUNGEON_CLASSES[cls]) addStats(t, SB.DUNGEON_CLASSES[cls].stats)
+    }
+    if (SB.SLAYERS) Object.keys(SB.SLAYERS).forEach(k => addStats(t, SB.SLAYERS[k].perLevel, slayerLevel(p, k)))
+    let pet = activePet(p)
+    if (pet) addStats(t, petStats(pet))
+    if (SB.ACCESSORIES) {
+      let seen = {}
+      let inv = p.inventory
+      for (let i = 0; i < 36; i++) {
+        let id = String(inv.getItem(i).id)
+        if (id.indexOf('kubejs:acc_') === 0 && !seen[id]) {
+          seen[id] = true
+          let a = SB.ACCESSORIES[id.substring(11)]
+          if (a) addStats(t, a.stats)
+        }
+      }
+      let w = reforgeStats(p.mainHandItem, 'weapon')
+      if (w) addStats(t, w)
+      for (let i = 36; i < 40; i++) {
+        let ar = reforgeStats(inv.getItem(i), 'armor')
+        if (ar) addStats(t, ar)
+      }
+    }
+    return t
+  }
+
   function recalcStats(p) {
     let d = p.persistentData
-    let farming = skillLevel(p, 'farming')
-    let mining = skillLevel(p, 'mining')
-    let foraging = skillLevel(p, 'foraging')
-    let combat = skillLevel(p, 'combat')
-    d.putDouble('sb_def', mining * SB.SKILLS.mining.per)
-    d.putDouble('sb_str', foraging * SB.SKILLS.foraging.per)
-    d.putDouble('sb_cc', 30 + combat * SB.SKILLS.combat.per)
-    d.putDouble('sb_cd', 50)
-    d.putDouble('sb_dmgbonus', combat * 2)
+    let t = computeStats(p)
+    d.putDouble('sb_def', t.defense)
+    d.putDouble('sb_str', t.strength)
+    d.putDouble('sb_cc', t.crit_chance)
+    d.putDouble('sb_cd', t.crit_damage)
+    d.putDouble('sb_dmgbonus', t.dmgbonus)
+    d.putDouble('sb_sea', t.sea_chance)
+    let key = p.username + '#' + p.getId()
+    let prev = applied[key] || { hp: -1, spd: -1 }
     let name = p.username
-    cmd(p.server, 'attribute ' + name + ' minecraft:generic.max_health modifier remove ' + HEALTH_UUID)
-    if (farming > 0) {
-      cmd(p.server, 'attribute ' + name + ' minecraft:generic.max_health modifier add ' + HEALTH_UUID +
-        ' sb_farming ' + (farming * SB.SKILLS.farming.per) + ' add')
+    let hp = Math.round(t.health * 10) / 10
+    let spd = Math.round(t.speed * 10) / 10
+    if (hp !== prev.hp) {
+      cmd(p.server, 'attribute ' + name + ' minecraft:generic.max_health modifier remove ' + HEALTH_UUID)
+      if (hp > 0) cmd(p.server, 'attribute ' + name + ' minecraft:generic.max_health modifier add ' + HEALTH_UUID + ' sb_health ' + hp + ' add')
+    }
+    if (spd !== prev.spd) {
+      cmd(p.server, 'attribute ' + name + ' minecraft:generic.movement_speed modifier remove ' + SPEED_UUID)
+      if (spd > 0) cmd(p.server, 'attribute ' + name + ' minecraft:generic.movement_speed modifier add ' + SPEED_UUID + ' sb_speed ' + (spd / 100) + ' multiply_base')
+    }
+    applied[key] = { hp: hp, spd: spd }
+    return t
+  }
+
+  function addPetXp(p, skill, amount) {
+    let pet = activePet(p)
+    if (!pet || !SB.PETS[pet.type]) return
+    let share = SB.PETS[pet.type].skill === skill ? 0.5 : 0.1
+    let before = petLevel(pet.xp)
+    pet.xp += amount * share
+    p.persistentData.putString('sb_pet', JSON.stringify(pet))
+    let after = petLevel(pet.xp)
+    if (after > before) {
+      p.tell(Text.of('✿ 你的宠物 ' + SB.PETS[pet.type].name + ' 升到了 ').lightPurple().append(Text.of('Lv' + after).yellow().bold()))
+      recalcStats(p)
     }
   }
 
   function addSkillXp(p, skill, amount) {
     if (amount <= 0) return
+    addPetXp(p, skill, amount)
     let before = skillLevel(p, skill)
     p.persistentData.putDouble('sb_xp_' + skill, skillXp(p, skill) + amount)
     let info = skillInfo(p, skill)
@@ -228,6 +338,8 @@
     collection: collection, collectionTier: collectionTier, addCollection: addCollection, tierRewards: tierRewards,
     syncStages: syncStages, GEAR_UNLOCKS: GEAR_UNLOCKS,
     countItem: countItem, removeItem: removeItem, giveItem: giveItem, sellPrice: sellPrice,
-    region: region, setHud: setHud, getHud: getHud
+    region: region, setHud: setHud, getHud: getHud,
+    computeStats: computeStats, activePet: activePet, petLevel: petLevel, petStats: petStats, rarityInfo: rarityInfo,
+    slayerLevel: slayerLevel, addStats: addStats
   }
 })()

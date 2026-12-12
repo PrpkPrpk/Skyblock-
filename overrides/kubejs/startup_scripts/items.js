@@ -33,6 +33,40 @@ StartupEvents.registry('item', event => {
   event.create('starlight_pickaxe', 'pickaxe').tier('diamond').rarity('rare') // 圆石 IV
   event.create('sakura_blade_axe', 'axe').tier('iron').rarity('rare')   // 橡木 IV
   event.create('magical_girl_wand', 'sword').tier('iron').rarity('rare') // 腐肉 IV
+
+  // ================= 第二阶段 =================
+  let SB = global.SB
+  let RAR = { common: 'common', uncommon: 'uncommon', rare: 'rare', epic: 'epic', legendary: 'epic' }
+
+  // 宠物：每种 × 5 个稀有度
+  Object.keys(SB.PETS).forEach(type => {
+    SB.PET_RARITIES.forEach(r => {
+      let b = event.create('pet_' + type + '_' + r.key)
+        .texture('kubejs:item/pet_' + type)
+        .maxStackSize(1)
+        .rarity(RAR[r.key])
+      if (r.key === 'legendary' || r.key === 'epic') b.glow(true)
+    })
+  })
+
+  // 饰品
+  Object.keys(SB.ACCESSORIES).forEach(k => {
+    event.create('acc_' + k).maxStackSize(1).rarity(RAR[SB.ACCESSORIES[k].rarity])
+  })
+
+  // 讨伐材料
+  event.create('slayer_rot_core').rarity('rare')
+  event.create('slayer_silk').rarity('rare')
+  event.create('slayer_bone_shard').rarity('rare')
+
+  // 副本装备
+  event.create('knight_helmet', 'helmet').tier('diamond').rarity('rare')
+  event.create('knight_chestplate', 'chestplate').tier('diamond').rarity('rare')
+  event.create('knight_leggings', 'leggings').tier('diamond').rarity('rare')
+  event.create('knight_boots', 'boots').tier('diamond').rarity('rare')
+  event.create('knight_sword', 'sword').tier('diamond').rarity('rare')
+  event.create('shadow_blade', 'sword').tier('netherite').rarity('epic').glow(true)
+  event.create('starlight_staff').maxStackSize(1).rarity('rare')
 })
 
 StartupEvents.registry('block', event => {

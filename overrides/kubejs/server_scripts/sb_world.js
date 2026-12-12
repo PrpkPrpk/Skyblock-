@@ -58,17 +58,37 @@
       [0, 20, 'warp', '传送使·星乃', 'cartographer'],
       [8, -16, 'sell', '收购商·奈奈', 'leatherworker']
     ]
-    npcs.forEach(n => {
-      let x = n[0], z = n[1]
-      f((x - 2) + ' 67 ' + (z - 2) + ' ' + (x + 2) + ' 67 ' + (z + 2), 'minecraft:pink_wool')
-      ;[[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(o => {
-        f((x + o[0]) + ' 64 ' + (z + o[1]) + ' ' + (x + o[0]) + ' 66 ' + (z + o[1]), 'minecraft:cherry_fence')
-      })
-      run(server, inDim(D, 'summon minecraft:villager ' + (x + 0.5) + ' 64 ' + (z + 0.5) +
-        ' {NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,CustomNameVisible:1b,' +
-        'CustomName:\'{"text":"' + n[3] + '","color":"light_purple"}\',Tags:["sb_npc","sb_npc_' + n[2] + '"],' +
-        'VillagerData:{profession:"minecraft:' + n[4] + '",level:5,type:"minecraft:plains"}}'))
+    npcs.forEach(n => makeStall(server, n[0], n[1], n[2], n[3], n[4]))
+    buildHubV2(server)
+  }
+
+  function makeStall(server, x, z, tag, title, prof) {
+    let D = 'sakura:hub'
+    let f = function (a, b) { run(server, inDim(D, 'fill ' + a + ' ' + b)) }
+    f((x - 2) + ' 67 ' + (z - 2) + ' ' + (x + 2) + ' 67 ' + (z + 2), 'minecraft:pink_wool')
+    ;[[-2, -2], [2, -2], [-2, 2], [2, 2]].forEach(o => {
+      f((x + o[0]) + ' 64 ' + (z + o[1]) + ' ' + (x + o[0]) + ' 66 ' + (z + o[1]), 'minecraft:cherry_fence')
     })
+    run(server, inDim(D, 'summon minecraft:villager ' + (x + 0.5) + ' 64 ' + (z + 0.5) +
+      ' {NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,CustomNameVisible:1b,' +
+      'CustomName:\'{"text":"' + title + '","color":"light_purple"}\',Tags:["sb_npc","sb_npc_' + tag + '"],' +
+      'VillagerData:{profession:"minecraft:' + prof + '",level:5,type:"minecraft:plains"}}'))
+  }
+
+  // 第二阶段新增的 NPC（老存档第一次进主城时补上）
+  function buildHubV2(server) {
+    let more = [
+      [-20, 0, 'pets', '宠物店·Momo', 'shepherd'],
+      [20, 0, 'smith', '铁匠·锻', 'armorer'],
+      [-8, -16, 'slayer', '讨伐者·茜', 'weaponsmith'],
+      [-20, 10, 'dungeon', '地牢引导人·夜', 'cleric'],
+      [20, 10, 'auction', '拍卖行·艾达', 'librarian'],
+      [20, -10, 'bazaar', '交易所·商会', 'cartographer'],
+      [-20, -10, 'accessories', '饰品屋·琉璃', 'mason'],
+      [0, -14, 'fishing', '渔具店·汐', 'fisherman']
+    ]
+    more.forEach(n => makeStall(server, n[0], n[1], n[2], n[3], n[4]))
+    server.persistentData.putInt('sb_hub_v', 2)
   }
 
   // ---------- 麦浪原野（农业区）----------
@@ -126,6 +146,11 @@
   function ensureBuilt(server, key, then) {
     let w = SB.WARPS[key]
     let flag = 'sb_built_' + key
+    if (key === 'hub' && server.persistentData.getBoolean(flag) && server.persistentData.getInt('sb_hub_v') < 2) {
+      run(server, inDim(w.dim, 'forceload add -48 -48 48 48'))
+      server.scheduleInTicks(30, () => { buildHubV2(server); then() })
+      return
+    }
     if (!BUILDERS[key] || server.persistentData.getBoolean(flag)) { then(); return }
     run(server, inDim(w.dim, 'forceload add -48 -48 48 48'))
     server.scheduleInTicks(30, () => {
@@ -173,12 +198,13 @@
   BlockEvents.rightClicked('kubejs:hub_gate', event => {
     if (event.hand != 'MAIN_HAND') return
     let dim = String(event.level.dimension)
-    warp(event.player, dim === 'sakura:hub' ? 'island' : 'hub')
+    if (dim === 'sakura:dungeon' && global.SBD) global.SBD.leave(event.player)
+    else warp(event.player, dim === 'sakura:hub' ? 'island' : 'hub')
     event.cancel()
   })
 
   // ---------- 公共区域保护 ----------
-  let PROTECTED = { 'sakura:hub': true, 'sakura:farm': true }
+  let PROTECTED = { 'sakura:hub': true, 'sakura:farm': true, 'sakura:dungeon': true }
   let FARM_REGROW = {
     'minecraft:wheat': 'minecraft:wheat[age=0]',
     'minecraft:carrots': 'minecraft:carrots[age=0]',
