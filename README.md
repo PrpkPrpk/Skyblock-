@@ -22,8 +22,12 @@
 | JEI | 15.75.0 | 查配方（推荐） |
 | MezzConfig | 0.7.3 | 新版 JEI 的前置 |
 | 车万女仆 Touhou Little Maid | 1.5.3 | 女仆伙伴（推荐） |
-| Yes Steve Model | 2.6.5 | 二次元玩家模型（推荐） |
+| Customizable Player Models (CPM) | 0.6.28a | 自定义玩家模型，Windows / Mac / Linux 都能用（推荐） |
 | 拔刀剑 SlashBlade: Resharped | 1.9.67 | 二次元武器（可选） |
+
+> 玩家模型用 CPM 而不是 Yes Steve Model：新版 YSM 的核心是 C++ 本地库，不支持 macOS。
+> CPM 的模型放在实例文件夹的 `player_models` 里，游戏中按 **G** → Models 选择；联机时服务器和其他玩家也要装 CPM 才看得到。
+> 官方模型库：https://cpmmodels.tom5454.com/
 
 ## 玩法（第一阶段）
 
