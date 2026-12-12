@@ -1,3 +1,4 @@
+// priority: 97
 // 樱空物语 —— 第三阶段（续）：农场小怪、墓园、六层矿洞、贵金属、素材合成
 (function () {
   let SB = global.SB
