@@ -277,8 +277,8 @@
   ItemEvents.entityInteracted(event => {
     let t = event.target
     if (!t || !t.tags.contains('sb_npc')) return
-    event.cancel()
-    if (event.hand != 'MAIN_HAND') return
+    // 注意：KubeJS 6 里 event.cancel() 会直接结束这个函数，所以必须放在最后
+    if (event.hand != 'MAIN_HAND') { event.cancel(); return }
     let p = event.player
     let tags = t.tags
     let id = null
@@ -291,5 +291,6 @@
       p.tell(Text.of('收购商·奈奈：「要卖东西吗？拿在手上点我，或者一键出售～」').lightPurple())
       sellHeld(p)
     }
+    event.cancel()
   })
 })()
