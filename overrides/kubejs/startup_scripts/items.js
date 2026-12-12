@@ -95,3 +95,67 @@ StartupEvents.registry('block', event => {
     .lightLevel(0.7)
     .textureAll('kubejs:block/hub_gate')
 })
+
+// ================= 第三阶段：装备系统 =================
+// 自定义护甲材质（穿在身上的贴图在 assets/minecraft/textures/models/armor/<名字>_layer_1/2.png）
+ItemEvents.armorTierRegistry(event => {
+  let tiers = {
+    sakura_miko: [[1, 3, 2, 1], 'minecraft:item.armor.equip_leather'],
+    miner: [[2, 5, 4, 2], 'minecraft:item.armor.equip_iron'],
+    tengu: [[2, 6, 5, 2], 'minecraft:item.armor.equip_leather'],
+    oni: [[3, 8, 6, 3], 'minecraft:item.armor.equip_netherite'],
+    scarlet_maid: [[2, 6, 5, 2], 'minecraft:item.armor.equip_leather'],
+    hakurei: [[3, 7, 6, 3], 'minecraft:item.armor.equip_leather'],
+    titan: [[3, 8, 6, 3], 'minecraft:item.armor.equip_iron']
+  }
+  Object.keys(tiers).forEach(k => {
+    event.add(k, tier => {
+      tier.durabilityMultiplier = 40
+      tier.slotProtections = tiers[k][0]
+      tier.enchantmentValue = 15
+      tier.equipSound = tiers[k][1]
+      tier.toughness = 0
+      tier.knockbackResistance = 0
+    })
+  })
+})
+
+StartupEvents.registry('item', event => {
+  let SB = global.SB
+  let RAR = ['common', 'uncommon', 'rare', 'epic', 'epic', 'epic']
+  // 贵金属、怪物素材、东方魔法材料
+  Object.keys(SB.METALS).forEach(k => event.create('metal_' + k).rarity(SB.METALS[k].tier >= 5 ? 'epic' : 'rare').glow(SB.METALS[k].tier >= 5))
+  SB.MOB_MATERIALS.forEach(m => event.create(m[0]).rarity(m[0] === 'spell_card_shard' ? 'epic' : 'uncommon'))
+  event.create('spirit_crystal').rarity('epic').glow(true)
+  let WEAPON_TIER = { 0: 'wood', 1: 'iron', 2: 'iron', 3: 'diamond', 4: 'netherite' }
+  let BASIC = { hakkero: true, oni_gourd: true, eirin_medicine: true }
+  SB.GEAR_NEW_ITEMS.forEach(k => {
+    let g = SB.GEAR[k]
+    let b
+    if (g.type === 'armor') {
+      let slot = k.substring(k.lastIndexOf('_') + 1)
+      b = event.create(k, slot).tier(g.set)
+    } else if (g.type === 'tool') {
+      b = event.create(k, 'pickaxe').tier('netherite')
+    } else if (BASIC[k]) {
+      b = event.create(k).maxStackSize(1)
+    } else {
+      b = event.create(k, 'sword').tier(WEAPON_TIER[g.rarity] || 'netherite')
+    }
+    b.rarity(RAR[g.rarity])
+  })
+
+  // 养成材料
+  event.create('sb_essence').rarity('uncommon')          // 灵魂精华：升星
+  event.create('sb_hpb').rarity('epic').glow(true)        // 灵力强化书
+  event.create('sb_recomb').rarity('epic').glow(true)     // 升阶宝珠
+  event.create('sb_book').maxStackSize(1).glow(true)      // 附魔书（具体附魔存在 NBT 里）
+
+  // 宝石：6 种 × 3 品质
+  Object.keys(SB.GEMS).forEach(k => {
+    for (let q = 1; q <= 3; q++) {
+      let b = event.create('gem_' + k + '_' + q).texture('kubejs:item/gem_' + k).rarity(q === 3 ? 'epic' : (q === 2 ? 'rare' : 'uncommon'))
+      if (q === 3) b.glow(true)
+    }
+  })
+})

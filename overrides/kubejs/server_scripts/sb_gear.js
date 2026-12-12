@@ -149,6 +149,7 @@
   }
 
   function reforge(p) {
+    if (global.SBX && global.SBX.reforgeGear(p)) return
     let st = p.mainHandItem
     let id = String(st.id)
     let kind = reforgeKind(id)

@@ -71,3 +71,22 @@ ItemEvents.tooltip(event => {
     [Text.of('地牢掉落').darkRed()])
   event.add('kubejs:shadow_blade', [Text.of('地牢 F4 / F5 掉落').darkRed()])
 })
+
+// ================= 第三阶段 =================
+ItemEvents.tooltip(event => {
+  event.add('kubejs:sb_essence', [Text.of('升星材料：在铁匠处 /sb forge').aqua(), Text.of('分解装备、打怪、讨伐都能获得').gray()])
+  event.add('kubejs:sb_hpb', [Text.of('每件装备最多用 10 本').yellow(), Text.of('武器 +1 伤害 +2 力量；护甲 +2 生命 +2 防御').gray()])
+  event.add('kubejs:sb_recomb', [Text.of('把一件装备的稀有度提升一级（每件只能一次）').lightPurple()])
+  event.add(/kubejs:gem_.*/, [Text.of('在铁匠处镶嵌到装备的宝石槽').lightPurple(), Text.of('4 个同品质可以合成高一级').gray()])
+})
+
+ItemEvents.tooltip(event => {
+  let SB = global.SB
+  if (!SB || !SB.METALS) return
+  Object.keys(SB.METALS).forEach(k => {
+    let M = SB.METALS[k]
+    event.add('kubejs:metal_' + k, [Text.of('贵金属 · 原子序数 ' + M.z).gold(), Text.of('矿洞 ' + M.tier + ' 层以上挖矿或打怪极低几率掉落').gray()])
+  })
+  event.add(['kubejs:zombie_heart', 'kubejs:skeleton_marrow', 'kubejs:spider_venom', 'kubejs:wraith_soul', 'kubejs:fairy_wing'], [Text.of('怪物素材：用来合成贵金属装备').gray()])
+  event.add(['kubejs:spell_card_shard', 'kubejs:spirit_crystal'], [Text.of('东方魔法材料').lightPurple(), Text.of('合成铂金星杖、铱星剑、天丛云剑').gray()])
+})

@@ -111,3 +111,33 @@ ServerEvents.recipes(event => {
       .id('sakura:acc_' + S[type].accessory), 'sbs_' + type + '_2')
   })
 })
+
+// ================= 第三阶段：宝石合成 4 → 1 =================
+ServerEvents.recipes(event => {
+  Object.keys(global.SB.GEMS).forEach(k => {
+    for (let q = 1; q <= 2; q++) {
+      let g = 'kubejs:gem_' + k + '_' + q
+      event.shapeless('kubejs:gem_' + k + '_' + (q + 1), [g, g, g, g]).id('sakura:gem_' + k + '_' + (q + 1))
+    }
+  })
+})
+
+// ================= 第三阶段：贵金属 + 怪物素材 + 东方魔法材料 =================
+// 合成出来的装备会在背包里自动生成数据（底子稀有度 + 随机词条）
+ServerEvents.recipes(event => {
+  let M = function (k) { return 'kubejs:metal_' + k }
+  event.shaped('kubejs:cobalt_sword', [' C ', ' C ', ' Z '], { C: M('cobalt'), Z: 'kubejs:zombie_heart' }).id('sakura:cobalt_sword')
+  event.shaped('kubejs:cobalt_drill', ['CCC', ' Z ', ' S '], { C: M('cobalt'), Z: 'kubejs:zombie_heart', S: 'minecraft:stick' }).id('sakura:cobalt_drill')
+  event.shaped('kubejs:titan_helmet', ['TTT', 'TBT'], { T: M('titanium'), B: 'kubejs:skeleton_marrow' }).id('sakura:titan_helmet')
+  event.shaped('kubejs:titan_chestplate', ['TBT', 'TTT', 'TTT'], { T: M('titanium'), B: 'kubejs:skeleton_marrow' }).id('sakura:titan_chestplate')
+  event.shaped('kubejs:titan_leggings', ['TTT', 'TBT', 'T T'], { T: M('titanium'), B: 'kubejs:skeleton_marrow' }).id('sakura:titan_leggings')
+  event.shaped('kubejs:titan_boots', ['TBT', 'T T'], { T: M('titanium'), B: 'kubejs:skeleton_marrow' }).id('sakura:titan_boots')
+  event.shaped('kubejs:platinum_staff', ['PCP', ' F ', ' S '], { P: M('platinum'), C: 'kubejs:spell_card_shard', F: 'kubejs:fairy_wing', S: 'minecraft:stick' }).id('sakura:platinum_staff')
+  event.shaped('kubejs:iridium_blade', [' I ', 'WIW', ' X '], { I: M('iridium'), W: 'kubejs:wraith_soul', X: 'kubejs:spirit_crystal' }).id('sakura:iridium_blade')
+  event.shaped('kubejs:murakumo', ['OCO', 'OBO', 'XPX'], { O: M('osmium'), C: 'kubejs:spell_card_shard', B: 'kubejs:iridium_blade', X: 'kubejs:spirit_crystal', P: 'touhou_little_maid:power_point' }).id('sakura:murakumo')
+  event.shaped('kubejs:acc_cobalt_charm', [' S ', 'CZC', ' C '], { S: 'minecraft:string', C: M('cobalt'), Z: 'kubejs:zombie_heart' }).id('sakura:acc_cobalt_charm')
+  event.shaped('kubejs:acc_palladium_ring', [' P ', 'PVP', ' P '], { P: M('palladium'), V: 'kubejs:spider_venom' }).id('sakura:acc_palladium_ring')
+  event.shaped('kubejs:acc_platinum_amulet', ['SPS', ' C ', ' F '], { S: 'minecraft:string', P: M('platinum'), C: 'kubejs:spell_card_shard', F: 'kubejs:fairy_wing' }).id('sakura:acc_platinum_amulet')
+  // 妖精之翼 ×4 + 灵力点 → 符卡碎片（东方魔法材料的另一条来源）
+  event.shapeless('kubejs:spell_card_shard', ['kubejs:fairy_wing', 'kubejs:fairy_wing', 'kubejs:fairy_wing', 'kubejs:fairy_wing', 'touhou_little_maid:power_point']).id('sakura:spell_card_shard')
+})

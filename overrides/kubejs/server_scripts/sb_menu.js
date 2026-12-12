@@ -32,7 +32,8 @@
       .append(btn('⚔ 讨伐', '/sb slayer', '接讨伐任务').red()).append(sp())
       .append(btn('☠ 地牢', '/sb dungeon', '副本、职业、组队').darkRed()).append(sp())
       .append(btn('拍卖行', '/sb ah', '玩家之间买卖').gold()).append(sp())
-      .append(btn('交易所', '/sb bazaar', '直接买材料').aqua()))
+      .append(btn('交易所', '/sb bazaar', '直接买材料').aqua()).append(sp())
+      .append(btn('⚒ 强化', '/sb forge', '主手拿着装备：升星、附魔、宝石、强化书、升阶、分解').gold()))
     p.tell(Text.of(LINE).lightPurple())
   }
 
@@ -50,6 +51,10 @@
     p.tell(row('crit_damage', t.crit_damage, true))
     p.tell(row('speed', t.speed, true))
     p.tell(row('sea_chance', t.sea_chance, true))
+    p.tell(row('intelligence', t.intelligence || 0).append(Text.of('   最大魔力 ' + Math.floor(100 + (t.intelligence || 0)) + '，技能伤害 +' + Math.round(t.intelligence || 0) + '%').darkGray()))
+    p.tell(row('magic_find', t.magic_find || 0).append(Text.of('   提高装备掉落率和稀有度').darkGray()))
+    p.tell(row('mining_fortune', t.mining_fortune || 0).append(Text.of('   星辉矿洞里额外矿物').darkGray()))
+    p.tell(row('farming_fortune', t.farming_fortune || 0).append(Text.of('   麦浪原野里额外作物').darkGray()))
     p.tell(Text.of(' 战斗等级怪物伤害加成 +' + Math.round(t.dmgbonus) + '%').gray())
     let pet = L.activePet(p)
     if (pet) p.tell(Text.of(' 宠物：' + SB.PETS[pet.type].name + ' Lv' + L.petLevel(pet.xp)).lightPurple())
@@ -145,6 +150,7 @@
       let w = SB.WARPS[k]
       let ok = !w.req || L.skillLevel(p, w.req[0]) >= w.req[1]
       let req = w.req ? ('需要 ' + SB.SKILLS[w.req[0]].name + ' ' + L.roman(w.req[1])) : '随时可去'
+      if (w.pass && !p.persistentData.getBoolean('sb_pass_' + w.pass)) req += '，需要' + SB.PASSES[w.pass].name + '（' + L.fmt(SB.PASSES[w.pass].cost) + ' 金币）'
       let line = Text.of(' ')
       if (ok) line = line.append(btn(w.name, '/sb warp ' + k, req).green())
       else line = line.append(Text.of('[' + w.name + ']').darkGray()).append(Text.of('  🔒 ' + req).red())
@@ -161,9 +167,9 @@
     p.tell(Text.of(LINE).gold())
     p.tell(Text.of('  ' + s.name).gold().bold().append(Text.of('   钱包 ' + L.fmt(L.coins(p)) + ' 金币').gray()))
     s.items.forEach((it, i) => {
-      let stack = Item.of(it[0], it[1])
+      let nameT = global.SBX ? global.SBX.shopName(it[0]) : Item.of(it[0]).getHoverName()
       p.tell(Text.of(' ').append(btn('购买', '/sb buy ' + id + ' ' + i, '点击花 ' + it[2] + ' 金币购买').green())
-        .append(Text.of(' ')).append(stack.getHoverName()).append(Text.of(' ×' + it[1]).white())
+        .append(Text.of(' ')).append(nameT).append(Text.of(' ×' + it[1]).white())
         .append(Text.of('  ' + L.fmt(it[2]) + ' 金币').gold()))
     })
     p.tell(Text.of(' ').append(btn('⛃ 出售手上物品', '/sb sell').gold()).append(sp()).append(btn('⛃ 一键出售', '/sb sellall').gold()))
@@ -176,7 +182,8 @@
     let it = s.items[idx]
     if (L.coins(p) < it[2]) { p.tell(Text.of('金币不够（需要 ' + L.fmt(it[2]) + '）。').red()); return }
     L.addCoins(p, -it[2])
-    L.giveItem(p, it[0], it[1])
+    if (global.SBX && (it[0].indexOf('gear:') === 0 || it[0].indexOf('book:') === 0)) global.SBX.giveLoot(p, it[0], it[1], -9)
+    else L.giveItem(p, it[0], it[1])
     p.tell(Text.of('购买成功，花费 ' + L.fmt(it[2]) + ' 金币。').green())
     L.cmd(p.server, 'execute at ' + p.username + ' run playsound minecraft:entity.experience_orb.pickup player ' + p.username + ' ~ ~ ~ 1 1.5')
   }
@@ -184,6 +191,7 @@
   function sellHeld(p) {
     let st = p.mainHandItem
     if (st.isEmpty()) { p.tell(Text.of('手上没有东西。').red()); return }
+    if (global.SBX && global.SBX.gearOf(st)) { global.SBX.forgeAction(p, 'sell'); return }
     let price = L.sellPrice(String(st.id))
     if (price <= 0) { p.tell(Text.of('收购商不收这个。').red()); return }
     let n = st.count
@@ -254,6 +262,12 @@
     p.tell(Text.of((dir === 'deposit' ? '存入 ' : '取出 ') + L.fmt(amt) + ' 金币。').green())
   }
 
+  function forgeHere(p) {
+    if (String(p.level.dimension) === 'sakura:hub' || p.isCreative()) return true
+    p.tell(Text.of('强化台在樱之主城的铁匠·锻那里。').red())
+    return false
+  }
+
   global.SBUI = { menu: menu, shop: shop, bankMenu: bankMenu, warpMenu: warpMenu }
 
   // ---------- 命令 ----------
@@ -299,6 +313,17 @@
       .then(Commands.literal('deposit').then(Commands.argument('amount', Arguments.WORD.create(event)).executes(P((p, ctx) => moveMoney(p, 'deposit', word(ctx, 'amount'))))))
       .then(Commands.literal('withdraw').then(Commands.argument('amount', Arguments.WORD.create(event)).executes(P((p, ctx) => moveMoney(p, 'withdraw', word(ctx, 'amount'))))))
       .then(Commands.literal('stats').executes(P(p => stats(p))))
+      .then(Commands.literal('forge')
+        .executes(P(p => { if (forgeHere(p)) global.SBX.forgeMenu(p) }))
+        .then(Commands.literal('star').executes(P(p => { if (forgeHere(p)) { global.SBX.forgeAction(p, 'star'); global.SBX.forgeMenu(p) } })))
+        .then(Commands.literal('hpb').executes(P(p => { if (forgeHere(p)) { global.SBX.forgeAction(p, 'hpb'); global.SBX.forgeMenu(p) } })))
+        .then(Commands.literal('recomb').executes(P(p => { if (forgeHere(p)) { global.SBX.forgeAction(p, 'recomb'); global.SBX.forgeMenu(p) } })))
+        .then(Commands.literal('salvage').executes(P(p => { if (forgeHere(p)) global.SBX.forgeAction(p, 'salvage') })))
+        .then(Commands.literal('sell').executes(P(p => { if (forgeHere(p)) global.SBX.forgeAction(p, 'sell') })))
+        .then(Commands.literal('ench').then(Commands.argument('i', Arguments.INTEGER.create(event)).executes(P((p, ctx) => { if (forgeHere(p)) { global.SBX.forgeAction(p, 'ench', num(ctx, 'i')); global.SBX.forgeMenu(p) } }))))
+        .then(Commands.literal('gem').then(Commands.argument('i', Arguments.INTEGER.create(event)).executes(P((p, ctx) => { if (forgeHere(p)) { global.SBX.forgeAction(p, 'gem', num(ctx, 'i')); global.SBX.forgeMenu(p) } }))))
+        .then(Commands.literal('ungem').then(Commands.argument('i', Arguments.INTEGER.create(event)).executes(P((p, ctx) => { if (forgeHere(p)) { global.SBX.forgeAction(p, 'ungem', num(ctx, 'i')); global.SBX.forgeMenu(p) } })))))
+      .then(Commands.literal('pass').then(Commands.argument('key', Arguments.WORD.create(event)).executes(P((p, ctx) => global.SBW.buyPass(p, word(ctx, 'key'))))))
       .then(Commands.literal('pets').executes(P(p => global.SBG.petsMenu(p))))
       .then(Commands.literal('pet')
         .then(Commands.literal('unequip').executes(P(p => global.SBG.petAction(p, 'unequip', 0))))
@@ -365,7 +390,8 @@
     else if (id === 'bank') bankMenu(p)
     else if (id === 'warp') warpMenu(p)
     else if (id === 'smith') {
-      p.tell(Text.of('铁匠·锻：「主手拿着武器或盔甲，点这里重铸 → 」').gold().append(Text.of('[重铸]').yellow().clickRunCommand('/sb reforge')))
+      if (global.SBX && global.SBX.gearOf(p.mainHandItem)) global.SBX.forgeMenu(p)
+      else p.tell(Text.of('铁匠·锻：「主手拿着武器或盔甲，点这里重铸 → 」').gold().append(Text.of('[重铸]').yellow().clickRunCommand('/sb reforge')))
     }
     else if (id === 'slayer') global.SBS.menu(p)
     else if (id === 'dungeon') global.SBD.menu(p)
