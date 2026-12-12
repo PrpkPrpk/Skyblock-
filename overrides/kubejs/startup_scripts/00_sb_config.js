@@ -1,3 +1,4 @@
+// priority: 100
 // 樱空物语 —— SkyBlock 玩法配置表（startup 和 server 脚本共用）
 // 想调数值就改这里，其他脚本都从 global.SB 读取。
 

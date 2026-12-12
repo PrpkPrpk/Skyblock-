@@ -1,3 +1,4 @@
+// priority: 10
 // 樱空物语 —— 战斗数值：力量 / 暴击 / 防御 / 伤害数字
 // 属性值由 server 脚本写进玩家 persistentData：sb_str, sb_cc, sb_cd, sb_dmgbonus, sb_def
 
