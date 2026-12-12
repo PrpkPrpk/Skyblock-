@@ -46,3 +46,18 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingHurtEvent', ev
 ForgeEvents.onEvent('net.minecraftforge.event.level.BlockEvent$FarmlandTrampleEvent', event => {
   event.setCanceled(true)
 })
+
+// 钓鱼：交给 server 脚本里的 global.SBF 处理（技能、收集、海怪）
+ForgeEvents.onEvent('net.minecraftforge.event.entity.player.ItemFishedEvent', event => {
+  let p = event.entity
+  if (!p || !global.SBF) return
+  global.SBF.onFish(p, event)
+})
+
+// 讨伐 / 副本 Boss 免疫摔落和窒息，避免被地形秒掉
+ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingAttackEvent', event => {
+  let t = event.entity
+  if (!t.tags || !t.tags.contains('sb_boss')) return
+  let id = String(event.source.getMsgId())
+  if (id === 'fall' || id === 'inWall' || id === 'drown' || id === 'cramming') event.setCanceled(true)
+})

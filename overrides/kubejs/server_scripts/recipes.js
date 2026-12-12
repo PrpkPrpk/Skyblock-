@@ -101,3 +101,13 @@ ServerEvents.recipes(event => {
   sbLocked(event.shaped('kubejs:magical_girl_wand', [' F ', ' E ', ' S '], { F: 'kubejs:star_fragment', E: 'kubejs:enchanted_rotten_flesh', S: 'minecraft:stick' })
     .id('sakura:magical_girl_wand'), 'sbc_rotten_flesh_4')
 })
+
+// ================= 第二阶段：讨伐饰品 =================
+ServerEvents.recipes(event => {
+  let S = global.SB.SLAYERS
+  let center = { zombie: 'kubejs:enchanted_rotten_flesh', spider: 'kubejs:enchanted_string', skeleton: 'kubejs:enchanted_bone' }
+  Object.keys(S).forEach(type => {
+    sbLocked(event.shaped('kubejs:acc_' + S[type].accessory, ['DDD', 'DCD', 'DDD'], { D: S[type].drop, C: center[type] })
+      .id('sakura:acc_' + S[type].accessory), 'sbs_' + type + '_2')
+  })
+})

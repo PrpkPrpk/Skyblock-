@@ -27,7 +27,40 @@
       .append(btn('⛃ 一键出售', '/sb sellall', '卖掉背包里所有收集类物品').gold()).append(sp())
       .append(btn('✧ 一键精炼', '/sb compact', '160 个原材料 → 1 个精炼物品（收集 II 解锁）').aqua()).append(sp())
       .append(btn('银行', '/sb bank', '存钱取钱，存进银行的钱死亡不会丢').gold()))
+    p.tell(Text.of(' ').append(btn('❤ 属性', '/sb stats', '查看全部属性和来源').red()).append(sp())
+      .append(btn('🐾 宠物', '/sb pets', '装备宠物、升阶').lightPurple()).append(sp())
+      .append(btn('⚔ 讨伐', '/sb slayer', '接讨伐任务').red()).append(sp())
+      .append(btn('☠ 地牢', '/sb dungeon', '副本、职业、组队').darkRed()).append(sp())
+      .append(btn('拍卖行', '/sb ah', '玩家之间买卖').gold()).append(sp())
+      .append(btn('交易所', '/sb bazaar', '直接买材料').aqua()))
     p.tell(Text.of(LINE).lightPurple())
+  }
+
+  // ---------- 属性 ----------
+  function stats(p) {
+    let t = L.recalcStats(p)
+    let N = SB.STAT_NAMES
+    p.tell(Text.of(LINE).red())
+    p.tell(Text.of('  ❤ 我的属性').red().bold())
+    let row = function (k, v, pct) { return Text.of(' ' + N[k] + ' ').white().append(Text.of(String(Math.round(v * 10) / 10) + (pct ? '%' : '')).yellow()) }
+    p.tell(row('health', Math.ceil(p.maxHealth)).append(Text.of('（技能/宠物/饰品 +' + (Math.round(t.health * 10) / 10) + '）').darkGray()))
+    p.tell(row('defense', t.defense).append(Text.of('   受到伤害 ×' + (Math.round(10000 / (100 + t.defense)) / 100)).darkGray()))
+    p.tell(row('strength', t.strength).append(Text.of('   伤害 +' + Math.round(t.strength) + '%').darkGray()))
+    p.tell(row('crit_chance', t.crit_chance, true))
+    p.tell(row('crit_damage', t.crit_damage, true))
+    p.tell(row('speed', t.speed, true))
+    p.tell(row('sea_chance', t.sea_chance, true))
+    p.tell(Text.of(' 战斗等级怪物伤害加成 +' + Math.round(t.dmgbonus) + '%').gray())
+    let pet = L.activePet(p)
+    if (pet) p.tell(Text.of(' 宠物：' + SB.PETS[pet.type].name + ' Lv' + L.petLevel(pet.xp)).lightPurple())
+    let accs = []
+    for (let i = 0; i < 36; i++) {
+      let id = String(p.inventory.getItem(i).id)
+      if (id.indexOf('kubejs:acc_') === 0 && SB.ACCESSORIES[id.substring(11)] && accs.indexOf(SB.ACCESSORIES[id.substring(11)].name) < 0) accs.push(SB.ACCESSORIES[id.substring(11)].name)
+    }
+    p.tell(Text.of(' 饰品（' + accs.length + '）：' + (accs.length ? accs.join('、') : '无，放在背包里就会生效')).aqua())
+    p.tell(Text.of(' ').append(btn('返回', '/sb').gray()))
+    p.tell(Text.of(LINE).red())
   }
 
   // ---------- 技能 ----------
@@ -43,13 +76,13 @@
         .append(Text.of(progress).gray())
         .append(Text.of('   ' + s.statName + ' +' + (info.level * s.per)).green()))
     })
-    p.tell(Text.of(' 战斗等级另外每级 +2% 怪物伤害。基础暴击率 30%，暴击伤害 +50%。').gray())
+    p.tell(Text.of(' 战斗等级另外每级 +2% 怪物伤害。地下城等级只在副本里生效。').gray())
     p.tell(Text.of(' ').append(btn('返回', '/sb').gray()))
     p.tell(Text.of(LINE).aqua())
   }
 
   // ---------- 收集 ----------
-  let CAT_NAMES = { farming: '农业', mining: '挖矿', foraging: '采集', combat: '战斗' }
+  let CAT_NAMES = { farming: '农业', mining: '挖矿', foraging: '采集', combat: '战斗', fishing: '钓鱼' }
   function collections(p, cat) {
     p.tell(Text.of(LINE).yellow())
     let head = Text.of('  ✦ 收集  ').gold().bold()
@@ -236,6 +269,7 @@
       }
     }
     let word = function (ctx, name) { return String(Arguments.WORD.getResult(ctx, name)) }
+    let num = function (ctx, name) { return Number(Arguments.INTEGER.getResult(ctx, name)) }
 
     event.register(Commands.literal('sb')
       .executes(P(p => menu(p)))
@@ -256,7 +290,7 @@
         .then(Commands.argument('id', Arguments.WORD.create(event))
           .then(Commands.argument('idx', Arguments.INTEGER.create(event)).executes(P((p, ctx) => {
             if (String(p.level.dimension) !== 'sakura:hub' && !p.isCreative()) { p.tell(Text.of('商店在樱之主城。').red()); return }
-            buy(p, word(ctx, 'id'), Arguments.INTEGER.getResult(ctx, 'idx'))
+            buy(p, word(ctx, 'id'), num(ctx, 'idx'))
           })))))
       .then(Commands.literal('sell').executes(P(p => sellHeld(p))))
       .then(Commands.literal('sellall').executes(P(p => sellAll(p))))
@@ -264,6 +298,49 @@
       .then(Commands.literal('bank').executes(P(p => bankMenu(p))))
       .then(Commands.literal('deposit').then(Commands.argument('amount', Arguments.WORD.create(event)).executes(P((p, ctx) => moveMoney(p, 'deposit', word(ctx, 'amount'))))))
       .then(Commands.literal('withdraw').then(Commands.argument('amount', Arguments.WORD.create(event)).executes(P((p, ctx) => moveMoney(p, 'withdraw', word(ctx, 'amount'))))))
+      .then(Commands.literal('stats').executes(P(p => stats(p))))
+      .then(Commands.literal('pets').executes(P(p => global.SBG.petsMenu(p))))
+      .then(Commands.literal('pet')
+        .then(Commands.literal('unequip').executes(P(p => global.SBG.petAction(p, 'unequip', 0))))
+        .then(Commands.literal('upgrade').executes(P(p => global.SBG.petAction(p, 'upgrade', 0))))
+        .then(Commands.literal('equip').then(Commands.argument('i', Arguments.INTEGER.create(event)).executes(P((p, ctx) => global.SBG.petAction(p, 'equip', num(ctx, 'i'))))))
+        .then(Commands.literal('take').then(Commands.argument('i', Arguments.INTEGER.create(event)).executes(P((p, ctx) => global.SBG.petAction(p, 'take', num(ctx, 'i')))))))
+      .then(Commands.literal('reforge').executes(P(p => {
+        if (String(p.level.dimension) !== 'sakura:hub' && !p.isCreative()) { p.tell(Text.of('铁匠在樱之主城。').red()); return }
+        global.SBG.reforge(p)
+      })))
+      .then(Commands.literal('slayer')
+        .executes(P(p => global.SBS.menu(p)))
+        .then(Commands.literal('cancel').executes(P(p => global.SBS.cancel(p))))
+        .then(Commands.literal('start').then(Commands.argument('type', Arguments.WORD.create(event))
+          .then(Commands.argument('tier', Arguments.INTEGER.create(event)).executes(P((p, ctx) => {
+            if (String(p.level.dimension) !== 'sakura:hub' && !p.isCreative()) { p.tell(Text.of('去主城找讨伐者·茜接任务。').red()); return }
+            global.SBS.start(p, word(ctx, 'type'), num(ctx, 'tier'))
+          }))))))
+      .then(Commands.literal('dungeon')
+        .executes(P(p => global.SBD.menu(p)))
+        .then(Commands.literal('leave').executes(P(p => global.SBD.leave(p))))
+        .then(Commands.literal('start').then(Commands.argument('floor', Arguments.INTEGER.create(event)).executes(P((p, ctx) => {
+          if (String(p.level.dimension) !== 'sakura:hub' && !p.isCreative()) { p.tell(Text.of('地牢入口在樱之主城（找地牢引导人·夜）。').red()); return }
+          global.SBD.start(p, num(ctx, 'floor'))
+        })))))
+      .then(Commands.literal('class').then(Commands.argument('k', Arguments.WORD.create(event)).executes(P((p, ctx) => global.SBD.setClass(p, word(ctx, 'k'))))))
+      .then(Commands.literal('party')
+        .executes(P(p => global.SBD.party(p, 'list')))
+        .then(Commands.literal('accept').executes(P(p => global.SBD.party(p, 'accept'))))
+        .then(Commands.literal('leave').executes(P(p => global.SBD.party(p, 'leave'))))
+        .then(Commands.literal('invite').then(Commands.argument('name', Arguments.WORD.create(event)).executes(P((p, ctx) => global.SBD.party(p, 'invite', word(ctx, 'name')))))))
+      .then(Commands.literal('ah')
+        .executes(P(p => global.SBA.browse(p, 0)))
+        .then(Commands.literal('page').then(Commands.argument('n', Arguments.INTEGER.create(event)).executes(P((p, ctx) => global.SBA.browse(p, num(ctx, 'n'))))))
+        .then(Commands.literal('sell').then(Commands.argument('price', Arguments.INTEGER.create(event)).executes(P((p, ctx) => global.SBA.sell(p, num(ctx, 'price'))))))
+        .then(Commands.literal('buy').then(Commands.argument('id', Arguments.INTEGER.create(event)).executes(P((p, ctx) => global.SBA.buy(p, num(ctx, 'id'))))))
+        .then(Commands.literal('cancel').then(Commands.argument('id', Arguments.INTEGER.create(event)).executes(P((p, ctx) => global.SBA.cancel(p, num(ctx, 'id')))))))
+      .then(Commands.literal('bazaar')
+        .executes(P(p => global.SBA.bazaar(p, null)))
+        .then(Commands.literal('buy').then(Commands.argument('i', Arguments.INTEGER.create(event))
+          .then(Commands.argument('n', Arguments.INTEGER.create(event)).executes(P((p, ctx) => global.SBA.bazaarBuy(p, num(ctx, 'i'), num(ctx, 'n')))))))
+        .then(Commands.argument('cat', Arguments.WORD.create(event)).executes(P((p, ctx) => global.SBA.bazaar(p, word(ctx, 'cat'))))))
     )
   })
 
@@ -287,6 +364,13 @@
     if (SB.SHOPS[id]) shop(p, id)
     else if (id === 'bank') bankMenu(p)
     else if (id === 'warp') warpMenu(p)
+    else if (id === 'smith') {
+      p.tell(Text.of('铁匠·锻：「主手拿着武器或盔甲，点这里重铸 → 」').gold().append(Text.of('[重铸]').yellow().clickRunCommand('/sb reforge')))
+    }
+    else if (id === 'slayer') global.SBS.menu(p)
+    else if (id === 'dungeon') global.SBD.menu(p)
+    else if (id === 'auction') global.SBA.browse(p, 0)
+    else if (id === 'bazaar') global.SBA.bazaar(p, null)
     else if (id === 'sell') {
       p.tell(Text.of('收购商·奈奈：「要卖东西吗？拿在手上点我，或者一键出售～」').lightPurple())
       sellHeld(p)

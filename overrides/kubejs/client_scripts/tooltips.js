@@ -17,3 +17,57 @@ ItemEvents.tooltip(event => {
     Text.of('离线也会工作，右键收取').gray()
   ])
 })
+
+// ================= 第二阶段 =================
+ItemEvents.tooltip(event => {
+  let SB = global.SB
+  if (!SB || !SB.ACCESSORIES) return
+  let N = SB.STAT_NAMES
+  let pct = { crit_chance: true, crit_damage: true, speed: true, sea_chance: true }
+  let statText = function (stats, mult) {
+    let out = []
+    Object.keys(stats).forEach(k => {
+      let v = Math.round(stats[k] * (mult || 1) * 10) / 10
+      out.push(Text.of(N[k] + ' +' + v + (pct[k] ? '%' : '')).green())
+    })
+    return out
+  }
+
+  Object.keys(SB.ACCESSORIES).forEach(k => {
+    let a = SB.ACCESSORIES[k]
+    event.add('kubejs:acc_' + k, [Text.of('饰品').lightPurple()].concat(statText(a.stats)).concat([Text.of('放在背包里就生效（同种只算一个）').darkGray()]))
+  })
+
+  Object.keys(SB.PETS).forEach(type => {
+    let cfg = SB.PETS[type]
+    SB.PET_RARITIES.forEach(r => {
+      event.addAdvanced('kubejs:pet_' + type + '_' + r.key, (item, advanced, text) => {
+        let xp = item.nbt ? item.nbt.getDouble('SbPetXp') : 0
+        let lv = 1
+        while (lv < SB.PET_MAX_LEVEL && xp >= SB.petXpForLevel(lv)) { xp -= SB.petXpForLevel(lv); lv++ }
+        text.add(Text.of('宠物 Lv' + lv + ' · ' + SB.SKILLS[cfg.skill].name + '宠物').lightPurple())
+        statText(cfg.stats, lv * r.mult).forEach(t => text.add(t))
+        text.add(Text.of('右键收进宠物栏，在 /sb pets 里装备').darkGray())
+      })
+    })
+  })
+
+  // 重铸前缀
+  event.addAdvanced(Ingredient.all, (item, advanced, text) => {
+    if (!item.nbt || !item.nbt.contains('SbReforge')) return
+    let name = String(item.nbt.getString('SbReforge'))
+    let all = SB.REFORGES.weapon.concat(SB.REFORGES.armor)
+    all.forEach(r => {
+      if (r.name !== name) return
+      text.add(Text.of('重铸：' + name).gold())
+      statText(r.stats).forEach(t => text.add(t))
+    })
+  })
+
+  event.add(['kubejs:slayer_rot_core', 'kubejs:slayer_silk', 'kubejs:slayer_bone_shard'], [
+    Text.of('讨伐 Boss 掉落').red(), Text.of('8 个围住对应精炼物品 → 讨伐饰品（讨伐等级 2 解锁）').gray()])
+  event.add('kubejs:starlight_staff', [Text.of('右键发射火球（1 秒冷却）').aqua(), Text.of('法师职业装备').gray()])
+  event.add(['kubejs:knight_helmet', 'kubejs:knight_chestplate', 'kubejs:knight_leggings', 'kubejs:knight_boots', 'kubejs:knight_sword'],
+    [Text.of('地牢掉落').darkRed()])
+  event.add('kubejs:shadow_blade', [Text.of('地牢 F4 / F5 掉落').darkRed()])
+})
