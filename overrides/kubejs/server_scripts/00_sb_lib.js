@@ -1,3 +1,4 @@
+// priority: 100
 // 樱空物语 —— SkyBlock 公共函数库（其他 server 脚本通过 global.SBL 调用）
 
 (function () {
