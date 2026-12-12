@@ -102,7 +102,8 @@
   }
 
   function computeStats(p) {
-    let t = { health: 0, defense: 0, strength: 0, crit_chance: 30, crit_damage: 50, speed: 0, sea_chance: 0, dmgbonus: 0 }
+    let t = { health: 0, defense: 0, strength: 0, crit_chance: 30, crit_damage: 50, speed: 0, sea_chance: 0, dmgbonus: 0,
+              intelligence: 0, magic_find: 0, mining_fortune: 0, farming_fortune: 0 }
     let lv = function (k) { return SB.SKILLS[k] ? skillLevel(p, k) : 0 }
     t.health += lv('farming') * SB.SKILLS.farming.per
     t.defense += lv('mining') * SB.SKILLS.mining.per
@@ -131,6 +132,7 @@
           if (a) addStats(t, a.stats)
         }
       }
+      if (global.SBX) global.SBX.applyGear(p, t)
       let w = reforgeStats(p.mainHandItem, 'weapon')
       if (w) addStats(t, w)
       for (let i = 36; i < 40; i++) {
@@ -321,6 +323,8 @@
 
   function region(p) {
     let dim = String(p.level.dimension)
+    if (dim === 'sakura:mine' && p.y < 0) return '深层矿洞'
+    if (dim === 'sakura:mines' && global.SBZ) { let t = global.SBZ.tierOfX(p.x); return '矿洞' + t + '·' + SB.MINE_TIERS[t - 1].name }
     return SB.REGIONS[dim] || dim
   }
 

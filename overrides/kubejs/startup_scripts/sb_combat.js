@@ -12,13 +12,25 @@ ForgeEvents.onEvent('net.minecraftforge.event.entity.living.LivingHurtEvent', ev
 
   if (attacker && attacker.isPlayer() && target !== attacker) {
     let d = attacker.persistentData
-    let str = d.getDouble('sb_str')
-    let bonus = d.getDouble('sb_dmgbonus')
-    let cc = d.contains('sb_cc') ? d.getDouble('sb_cc') : 30
-    let cd = d.contains('sb_cd') ? d.getDouble('sb_cd') : 50
-    amount = amount * (1 + str / 100) * (1 + bonus / 100)
-    let crit = Math.random() * 100 < cc
-    if (crit) amount = amount * (1 + cd / 100)
+    let crit = false
+    if (d.getBoolean('sb_abil')) {
+      // 技能伤害：随智力提高，不吃力量和暴击
+      amount = amount * (1 + d.getDouble('sb_int') / 100) * (d.contains('sb_abilmult') ? d.getDouble('sb_abilmult') : 1)
+    } else {
+      let str = d.getDouble('sb_str')
+      let bonus = d.getDouble('sb_dmgbonus')
+      let cc = d.contains('sb_cc') ? d.getDouble('sb_cc') : 30
+      let cd = d.contains('sb_cd') ? d.getDouble('sb_cd') : 50
+      amount = amount * (1 + str / 100) * (1 + bonus / 100)
+      let fs = d.getDouble('sb_firststrike')
+      if (fs > 0 && target.health >= target.maxHealth) amount = amount * (1 + fs / 100)
+      if (d.getBoolean('sb_execute') && target.health < target.maxHealth * 0.3) amount = amount * 1.5
+      crit = Math.random() * 100 < cc
+      if (crit) amount = amount * (1 + cd / 100)
+      let ls = d.getDouble('sb_lifesteal')
+      if (ls > 0) attacker.heal(ls)
+      if (d.getBoolean('sb_manaonhit')) d.putDouble('sb_mana', d.getDouble('sb_mana') + 1)
+    }
     event.setAmount(amount)
 
     // 浮动伤害数字（text_display，由 server 脚本定时清理）

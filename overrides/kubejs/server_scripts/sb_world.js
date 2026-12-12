@@ -316,6 +316,29 @@
     server.persistentData.putInt('sb_mine_v', 2)
   }
 
+  // ---------- 深层矿洞：y=-40 的深岩大厅 ----------
+  function buildDeepMine(server) {
+    let D = 'sakura:mine'
+    let f = function (a, b) { run(server, inDim(D, 'fill ' + a + ' ' + b)) }
+    let s = function (a, b) { run(server, inDim(D, 'setblock ' + a + ' ' + b)) }
+    f('-8 -40 -8 8 -33 8', 'minecraft:air')
+    f('-8 -41 -8 8 -41 8', 'minecraft:polished_blackstone_bricks')
+    for (let i = -8; i <= 8; i += 4) { f(i + ' -41 -8 ' + i + ' -41 8', 'minecraft:gilded_blackstone'); f('-8 -41 ' + i + ' 8 -41 ' + i, 'minecraft:gilded_blackstone') }
+    ;[[-7, -7], [7, -7], [-7, 7], [7, 7]].forEach(c => f(c[0] + ' -40 ' + c[1] + ' ' + c[0] + ' -34 ' + c[1], 'minecraft:crying_obsidian'))
+    ;[[-4, -4], [4, -4], [-4, 4], [4, 4], [0, -7], [0, 7], [-7, 0], [7, 0]].forEach(c => s(c[0] + ' -34 ' + c[1], 'minecraft:soul_lantern[hanging=true]'))
+    s('0 -40 0', 'minecraft:respawn_anchor[charges=4]')
+    f('9 -40 -1 40 -38 1', 'minecraft:air')
+    f('-40 -40 -1 -9 -38 1', 'minecraft:air')
+    f('-1 -40 9 1 -38 40', 'minecraft:air')
+    f('-1 -40 -40 1 -38 -9', 'minecraft:air')
+    for (let t = 12; t <= 40; t += 6) {
+      ;[[t, -38, 2], [-t, -38, 2], [2, -38, t], [2, -38, -t]].forEach(c => s(c[0] + ' ' + c[1] + ' ' + c[2], 'minecraft:soul_lantern keep'))
+    }
+    s('0 -40 -6', 'kubejs:hub_gate')
+    run(server, inDim(D, 'summon minecraft:text_display 0.5 -38.5 -5.5 {billboard:"center",text:\'{"text":"✿ 回到主城 ✿","color":"light_purple"}\'}'))
+    run(server, inDim(D, 'summon minecraft:text_display 0.5 -36 0.5 {billboard:"center",text:\'{"text":"深层矿洞 · 小心强敌","color":"dark_red","bold":true}\'}'))
+  }
+
   // 老存档升级：[目标版本, 升级函数, 版本键]
   let UPGRADES = {
     hub: [3, function (server) {
@@ -328,7 +351,9 @@
     mine: [2, decorateMine, 'sb_mine_v']
   }
 
-  let BUILDERS = { hub: buildHub, farm: buildFarm, mine: buildMine }
+  let BUILDERS = { hub: buildHub, farm: buildFarm, mine: buildMine, deepmine: buildDeepMine,
+    graveyard: function (s) { global.SBZ.buildGraveyard(s) } }
+  for (let i = 1; i <= 6; i++) { let t = i; BUILDERS['mine' + t] = function (s) { global.SBZ.buildMine(s, t) } }
 
   // 首次进入：先强制加载区块，过 1 秒再建造，再送人进去
   function ensureBuilt(server, key, then) {
@@ -345,11 +370,13 @@
       return
     }
     if (!BUILDERS[key] || server.persistentData.getBoolean(flag)) { then(); return }
-    run(server, inDim(w.dim, 'forceload add -48 -48 48 48'))
+    let cx = w.pos ? Math.floor(w.pos[0]) : 0, cz = w.pos ? Math.floor(w.pos[2]) : 0
+    let area = (cx - 48) + ' ' + (cz - 48) + ' ' + (cx + 48) + ' ' + (cz + 48)
+    run(server, inDim(w.dim, 'forceload add ' + area))
     server.scheduleInTicks(30, () => {
       BUILDERS[key](server)
       server.persistentData.putBoolean(flag, true)
-      if (key !== 'hub') run(server, inDim(w.dim, 'forceload remove -48 -48 48 48'))
+      if (key !== 'hub') run(server, inDim(w.dim, 'forceload remove ' + area))
       then()
     })
   }
@@ -361,6 +388,12 @@
     if (w.req && L.skillLevel(player, w.req[0]) < w.req[1]) {
       let s = SB.SKILLS[w.req[0]]
       player.tell(Text.of('需要 ' + s.name + ' 等级 ' + w.req[1] + ' 才能前往' + w.name + '。').red())
+      return
+    }
+    if (w.pass && !player.persistentData.getBoolean('sb_pass_' + w.pass) && !player.isCreative()) {
+      let P = SB.PASSES[w.pass]
+      player.tell(Text.of('进入' + w.name + '需要「' + P.name + '」（一次性 ' + L.fmt(P.cost) + ' 金币）  ').yellow()
+        .append(Text.of('[购买]').green().clickRunCommand('/sb pass ' + w.pass)))
       return
     }
     let name = player.username
@@ -385,7 +418,18 @@
     })
   }
 
-  global.SBW = { warp: warp }
+  global.SBW = {
+    warp: warp,
+    buyPass: function (p, key) {
+      let P = SB.PASSES[key]
+      if (!P) return
+      if (p.persistentData.getBoolean('sb_pass_' + key)) { p.tell(Text.of('你已经有' + P.name + '了。').gray()); return }
+      if (L.coins(p) < P.cost) { p.tell(Text.of('金币不够（需要 ' + L.fmt(P.cost) + '）。去麦浪原野收些作物卖钱吧！').red()); return }
+      L.addCoins(p, -P.cost)
+      p.persistentData.putBoolean('sb_pass_' + key, true)
+      p.tell(Text.of('✦ 获得了「' + P.name + '」！').gold().bold().append(Text.of(' [现在出发]').green().clickRunCommand('/sb warp ' + key)))
+    }
+  }
 
   // 传送阵：在私人岛屿上 → 主城；在其他地方 → 主城或回岛
   BlockEvents.rightClicked('kubejs:hub_gate', event => {
@@ -397,7 +441,7 @@
   })
 
   // ---------- 公共区域保护 ----------
-  let PROTECTED = { 'sakura:hub': true, 'sakura:farm': true, 'sakura:dungeon': true }
+  let PROTECTED = { 'sakura:hub': true, 'sakura:farm': true, 'sakura:dungeon': true, 'sakura:graveyard': true, 'sakura:mines': true }
   let FARM_REGROW = {
     'minecraft:wheat': 'minecraft:wheat[age=0]',
     'minecraft:carrots': 'minecraft:carrots[age=0]',
@@ -409,17 +453,20 @@
   global.SBW.protectedBreak = function (event) {
     let dim = String(event.level.dimension)
     if (!PROTECTED[dim] || isCreative(event.player)) return false
+    if (dim === 'sakura:mines') return global.SBZ.minesBreak(event)
     let id = String(event.block.id)
     if (dim === 'sakura:farm') {
       let b = event.block
       let server = event.server
       let x = b.x, y = b.y, z = b.z
       if (FARM_REGROW[id]) {
+        // 定时刷新：收割后先变回幼苗，30 秒后直接长熟
         server.scheduleInTicks(2, () => run(server, inDim(dim, 'setblock ' + x + ' ' + y + ' ' + z + ' ' + FARM_REGROW[id])))
+        server.scheduleInTicks(600, () => run(server, inDim(dim, 'execute if block ' + x + ' ' + y + ' ' + z + ' ' + id + ' run setblock ' + x + ' ' + y + ' ' + z + ' ' + id + '[age=7]')))
         return false
       }
       if (id === 'minecraft:pumpkin' || id === 'minecraft:melon') {
-        server.scheduleInTicks(400, () => run(server, inDim(dim, 'setblock ' + x + ' ' + y + ' ' + z + ' ' + id + ' keep')))
+        server.scheduleInTicks(600, () => run(server, inDim(dim, 'setblock ' + x + ' ' + y + ' ' + z + ' ' + id + ' keep')))
         return false
       }
       if (id === 'minecraft:sugar_cane') {

@@ -157,6 +157,17 @@
     L.addCoins(p, t.coins)
     let n = t.drops[0] + Math.floor(Math.random() * (t.drops[1] - t.drops[0] + 1))
     if (n > 0) L.giveItem(p, s.drop, n)
+    // 讨伐额外奖励：灵魂精华，II 阶以上有几率掉装备
+    L.giveItem(p, 'kubejs:sb_essence', 5 * q.tier * q.tier)
+    let SLAYER_GEAR = { zombie: ['oni_helmet', 'oni_chestplate', 'oni_leggings', 'oni_boots', 'muramasa'],
+                        spider: ['silver_knife', 'tengu_chestplate', 'tengu_helmet'],
+                        skeleton: ['star_meteor', 'hakurou', 'scarlet_maid_boots'] }
+    if (global.SBX && q.tier >= 2 && Math.random() < 0.15 * q.tier) {
+      let pool = SLAYER_GEAR[q.type]
+      global.SBX.giveLoot(p, 'gear:' + pool[Math.floor(Math.random() * pool.length)], 1, q.tier - 2)
+    }
+    if (q.tier >= 3 && Math.random() < 0.1) { p.give('kubejs:sb_recomb'); p.tell(Text.of('✦✦ 升阶宝珠！').lightPurple().bold()) }
+    if (q.tier >= 2 && Math.random() < 0.3) p.give('kubejs:sb_hpb')
     p.tell(Text.of(LINE).gold())
     p.tell(Text.of('  ✦ 讨伐成功！').gold().bold().append(Text.of('  ' + s.name + ' ' + L.roman(q.tier)).yellow()))
     p.tell(Text.of('  +' + L.fmt(t.coins) + ' 金币   +' + t.xp + ' 讨伐经验' + (n > 0 ? '   掉落 ×' + n : '')).white())

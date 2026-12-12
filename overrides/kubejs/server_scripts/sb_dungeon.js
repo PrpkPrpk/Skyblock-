@@ -299,7 +299,8 @@
         let got = []
         for (let k = 0; k < rolls; k++) {
           let it = roll(SB.DUNGEON_LOOT[r.floor])
-          L.giveItem(mp, it[0], it[1])
+          if (global.SBX) global.SBX.giveLoot(mp, it[0], it[1], grade === 'S' ? 1 : 0)
+          else L.giveItem(mp, it[0], it[1])
           got.push(it)
         }
         mp.tell(Text.of(LINE).gold())
@@ -307,7 +308,7 @@
         mp.tell(Text.of('  用时 ' + Math.floor(secs / 60) + ' 分 ' + Math.floor(secs % 60) + ' 秒  清理房间 ' + rooms + '  秘密 ' + r.secrets + '  死亡 ' + r.deaths).gray())
         mp.tell(Text.of('  +' + L.fmt(coins) + ' 金币   +' + Math.round(f.xp * mult) + ' 地下城经验').white())
         let loot = Text.of('  宝箱：')
-        got.forEach(it => { loot = loot.append(Item.of(it[0]).getHoverName()).append(Text.of(' ×' + it[1] + '  ')) })
+        got.forEach(it => { loot = loot.append(global.SBX ? global.SBX.shopName(it[0]) : Item.of(it[0]).getHoverName()).append(Text.of(' ×' + it[1] + '  ')) })
         mp.tell(loot.aqua())
         mp.tell(Text.of(LINE).gold())
         run(server, 'execute at ' + n + ' run playsound minecraft:ui.toast.challenge_complete player ' + n + ' ~ ~ ~ 1 1')
@@ -400,7 +401,8 @@
         r.secrets++
         b.set('minecraft:air')
         let it = roll(SB.DUNGEON_LOOT[r.floor])
-        L.giveItem(event.player, it[0], it[1])
+        if (global.SBX) global.SBX.giveLoot(event.player, it[0], it[1], 0)
+        else L.giveItem(event.player, it[0], it[1])
         tell(event.server, r, Text.of('✦ ' + event.player.username + ' 找到了一个秘密！（' + r.secrets + '）').aqua())
       }
     })

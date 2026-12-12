@@ -61,8 +61,15 @@
         bonusDrop(p, held, entry[0], entry[2], block)
       }
     }
+    if (global.SBX && (!needAgeCheck(id) || matureOf(block, id))) {
+      global.SBX.onBlockBroken(p, block, id, entry)
+      if (global.SBZ) global.SBZ.onBlockBroken(p, block, id, entry)
+    }
     if (cancelAfter) event.cancel()
   })
+
+  function needAgeCheck(id) { return !!SB.CROP_AGE[id] }
+  function matureOf(block, id) { return String(block.properties.get('age')) === SB.CROP_AGE[id] }
 
   // 收集解锁的装备：额外掉落
   function bonusDrop(p, held, skill, key, block) {
@@ -103,17 +110,21 @@
     L.addSkillXp(p, 'combat', xp)
     L.addCollection(p, m[2], 1)
     if (global.SBS) global.SBS.onKill(p, ent, xp)
+    if (global.SBX) global.SBX.onMobKilled(p, ent, lv)
+    if (global.SBZ) global.SBZ.onMobKilled(p, ent, lv)
     L.setHud(p, Text.of('+' + L.fmt(coin) + ' 金币  ').gold().append(Text.of('+' + (Math.round(xp * 10) / 10) + ' 战斗').darkAqua()), 40)
   })
 
   // 永夜深渊里的怪物带等级：离出生点越远越强
   EntityEvents.spawned(event => {
     let ent = event.entity
-    if (String(event.level.dimension) !== 'sakura:den') return
+    let dimS = String(event.level.dimension)
+    if (dimS !== 'sakura:den' && dimS !== 'sakura:mine') return
     if (!SB.MOB_XP[String(ent.type)]) return
     if (ent.persistentData.contains('sb_lv')) return
-    let dist = Math.sqrt(ent.x * ent.x + ent.z * ent.z)
-    let lv = Math.min(30, 1 + Math.floor(dist / 120))
+    let lv
+    if (dimS === 'sakura:den') lv = Math.min(30, 1 + Math.floor(Math.sqrt(ent.x * ent.x + ent.z * ent.z) / 120))
+    else lv = Math.max(1, Math.min(25, 1 + Math.floor((64 - ent.y) / 7)))
     ent.persistentData.putInt('sb_lv', lv)
     let server = event.server
     let uuid = ent.getStringUUID()
@@ -156,7 +167,7 @@
       let def = p.persistentData.getDouble('sb_def')
       let line = Text.of('❤ ' + hp + '/' + max).red()
         .append(Text.of('   ❈ ' + Math.round(def) + ' 防御').green())
-        .append(Text.of('   ❁ ' + Math.round(p.persistentData.getDouble('sb_str')) + ' 力量').red())
+        .append(Text.of('   ✎ ' + Math.floor(global.SBX ? global.SBX.mana(p) : 0) + '/' + Math.floor(global.SBX ? global.SBX.maxMana(p) : 100) + ' 魔力').aqua())
         .append(Text.of('   ⛃ ' + L.fmt(L.coins(p)) + ' 金币').gold())
         .append(Text.of('   ⏣ ' + L.region(p)).lightPurple())
       p.setStatusMessage(line)
