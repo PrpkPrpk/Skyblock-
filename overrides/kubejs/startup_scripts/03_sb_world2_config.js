@@ -2,9 +2,11 @@
 // 樱空物语 —— 第三阶段（续）：农场小怪、墓园、六层矿洞、贵金属、素材合成
 (function () {
   let SB = global.SB
+  // Rhino 不一定支持 Object.assign，自己写一个
+  let assign = function (target, src) { Object.keys(src).forEach(k => { target[k] = src[k] }); return target }
 
   // ---------- 新怪物（经验、金币）----------
-  Object.assign(SB.MOB_XP, {
+  assign(SB.MOB_XP, {
     'minecraft:silverfish': [3, 1, null],
     'touhou_little_maid:fairy': [8, 3, null],
     'graveyard:ghoul': [10, 4, 'rotten_flesh'],
@@ -20,7 +22,7 @@
     'graveyard:lich': [300, 150, null],
     'minecraft:magma_cube': [6, 2, null]
   })
-  Object.assign(SB.BLOCK_XP, {
+  assign(SB.BLOCK_XP, {
     'minecraft:ancient_debris': ['mining', 40, null],
     'minecraft:nether_gold_ore': ['mining', 8, 'gold'],
     'minecraft:nether_quartz_ore': ['mining', 8, null],
@@ -107,7 +109,7 @@
   SB.FARM_RARE_DROP = 0.0006 // 收菜掉强力装备
 
   // ---------- 新装备底子 ----------
-  Object.assign(SB.GEAR, {
+  assign(SB.GEAR, {
     // 农夫套装：染色皮革甲
     farmer_helmet:     { name: '农夫草帽', type: 'armor', cls: '头盔', set: 'farmer', rarity: 0, item: 'minecraft:leather_helmet', color: 14205559, stats: { health: 1, farming_fortune: 5 } },
     farmer_chestplate: { name: '农夫布衣', type: 'armor', cls: '胸甲', set: 'farmer', rarity: 0, item: 'minecraft:leather_chestplate', color: 7313995, stats: { health: 2, defense: 4, farming_fortune: 5 } },
@@ -131,7 +133,7 @@
     iridium_blade:   { name: '铱星剑', type: 'weapon', cls: '剑', rarity: 4, stats: { damage: 24, strength: 60, crit_chance: 15, crit_damage: 60 }, ability: 'dash_slash2' },
     murakumo:        { name: '天丛云剑', type: 'weapon', cls: '神剑', rarity: 5, stats: { damage: 30, strength: 100, crit_damage: 100, intelligence: 100 }, ability: 'master_spark', touhou: '森近霖之助', passive: '天丛云：每次攻击回复 1 魔力' }
   })
-  Object.assign(SB.GEAR_SETS, {
+  assign(SB.GEAR_SETS, {
     farmer: { name: '农夫套装', bonus: { farming_fortune: 30, health: 10 }, desc: '踏实种地的好伙伴' },
     gravekeeper: { name: '守墓人套装', bonus: { magic_find: 10, intelligence: 50 }, desc: '在墓园里掉落更多' },
     titan: { name: '钛合金战甲', bonus: { defense: 120, health: 20 }, desc: '坚不可摧' }

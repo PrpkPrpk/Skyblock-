@@ -76,6 +76,48 @@
     ALL_NPCS.forEach(n => makeStall(server, n[0], n[1], n[2], n[3], n[4]))
   }
 
+  // ---------- NPC 自动补位：有人在主城时每 5 秒检查一次，缺哪个补哪个 ----------
+  let LivingEntity = Java.loadClass('net.minecraft.world.entity.LivingEntity')
+  let AABB = Java.loadClass('net.minecraft.world.phys.AABB')
+  let npcFails = {}
+  function summonNpc(server, n, useVillager) {
+    let x = n[0], z = n[1]
+    let yaw = Math.round(Math.atan2(x, -z) * 180 / Math.PI)
+    let common = 'NoAI:1b,Invulnerable:1b,Silent:1b,PersistenceRequired:1b,CustomNameVisible:1b,Rotation:[' + yaw + 'f,0f],' +
+      'CustomName:\'{"text":"' + n[3] + '","color":"light_purple"}\',Tags:["sb_npc","sb_npc_' + n[2] + '"]'
+    let cmd = useVillager
+      ? 'summon minecraft:villager ' + (x + 0.5) + ' 64 ' + (z + 0.5) + ' {' + common + ',VillagerData:{profession:"minecraft:nitwit",level:5,type:"minecraft:plains"}}'
+      : 'summon touhou_little_maid:maid ' + (x + 0.5) + ' 64 ' + (z + 0.5) + ' {' + common + ',ModelId:"touhou_little_maid:' + n[4] + '"}'
+    return run(server, inDim('sakura:hub', cmd))
+  }
+  function checkNpcs(server) {
+    let level = server.getLevel('sakura:hub')
+    if (!level) return
+    let have = {}
+    level.getEntitiesOfClass(LivingEntity, new AABB(-40, 50, -40, 40, 90, 40)).forEach(e => {
+      e.tags.forEach(t => { t = String(t); if (t.indexOf('sb_npc_') === 0) have[t.substring(7)] = true })
+    })
+    ALL_NPCS.forEach(n => {
+      if (have[n[2]]) return
+      let fails = npcFails[n[2]] || 0
+      let r = summonNpc(server, n, fails >= 2)
+      if (!r) {
+        npcFails[n[2]] = fails + 1
+        console.log('[樱空物语] 召唤 NPC 失败：' + n[3] + '（第 ' + (fails + 1) + ' 次）' + (fails >= 2 ? '，已改用村民' : ''))
+      } else if (fails >= 2) {
+        console.log('[樱空物语] 车万女仆模型召唤不成功，' + n[3] + ' 改用村民代替')
+      }
+    })
+  }
+  ServerEvents.tick(event => {
+    let server = event.server
+    if (server.tickCount % 100 !== 50) return
+    if (!server.persistentData.getBoolean('sb_built_hub')) return
+    let anyone = false
+    server.players.forEach(p => { if (String(p.level.dimension) === 'sakura:hub') anyone = true })
+    if (anyone) checkNpcs(server)
+  })
+
   // 摊位：樱木柱 + 粉白条纹顶棚 + 吊灯，NPC 是车万女仆的二次元模型
   function makeStall(server, x, z, tag, title, model) {
     let D = 'sakura:hub'
